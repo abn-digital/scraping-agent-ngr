@@ -9,6 +9,7 @@ import { useDesbordeVertical } from "@/hooks/useDesborde";
 import { cn } from "@/lib/cn";
 import { NAV, type ItemDeNavegacion } from "@/navegacion";
 import { PRODUCTO } from "@/producto";
+import { Atajos, type DestinoDePaleta } from "./Atajos";
 
 function useEnLaSeccion(to: string, end: boolean, tambien?: string): boolean {
   const resolved = useResolvedPath(to);
@@ -93,7 +94,8 @@ function porGrupo(items: ItemDeNavegacion[]): { grupo?: string; items: ItemDeNav
  * `arriba` va debajo de la marca: el selector de cliente o de marca, que es un
  * contexto y no una sección. `abajo` va al pie del riel: la cuenta. Los dos
  * reciben cómo está el riel (`"riel"`, `"compacto"` o `"barra"` en el celular)
- * para dibujarse a su medida.
+ * para dibujarse a su medida. `destinos` suma a la paleta de ⌘K lo que se
+ * alcanza por un contexto y no por el riel (la comparativa de cada marca).
  */
 export type Variante = "riel" | "compacto" | "barra";
 
@@ -102,11 +104,13 @@ export function Shell({
   nav = NAV,
   arriba,
   abajo,
+  destinos,
 }: {
   children: ReactNode;
   nav?: ItemDeNavegacion[];
   arriba?: (variante: Variante, riel: number) => ReactNode;
   abajo?: (variante: Variante) => ReactNode;
+  destinos?: DestinoDePaleta[];
 }) {
   const { pathname } = useLocation();
   // La animación de entrada va por pantalla, no por URL: un cambio que no es
@@ -130,22 +134,6 @@ export function Shell({
       return !v;
     });
   }, []);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "[" || e.metaKey || e.ctrlKey || e.altKey) return;
-      const el = document.activeElement;
-      if (
-        el instanceof HTMLElement &&
-        (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))
-      )
-        return;
-      e.preventDefault();
-      toggle();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [toggle]);
 
   const rail = expanded ? RAIL_EXPANDED : RAIL_COLLAPSED;
   const quieto = useReducedMotion() ?? false;
@@ -362,6 +350,10 @@ export function Shell({
       >
         {children}
       </motion.main>
+
+      {/* ⌘K, "?", "/" y "[": las teclas de toda la app, con su paleta y su
+          lista. Las de cada pantalla llegan por useAcciones. */}
+      <Atajos onRiel={toggle} nav={nav} destinos={destinos} />
     </div>
   );
 }

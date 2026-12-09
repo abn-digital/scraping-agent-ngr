@@ -24,6 +24,7 @@ Este proyecto nació de `abn-digital/product-design-system`, que es la foto del 
 - **El marco se redondea, lo que se muestra no.** Sin bordes para separar: una sombra corta y cálida.
 - **Abrir se anuncia, cerrar no se espera.** Entradas de 0,24 a 0,32 s con `ease-out` (0.16, 1, 0.3, 1); salidas más cortas.
 - **El foco se ve siempre.** `outline-hidden` solo donde otro elemento dibuja el foco.
+- **Toda la app anda con teclado: ⌘K busca e ir, `?` lista los atajos.** Lo que una pantalla deja hacer se ofrece con `useAcciones`; nadie arma otra paleta ni escucha teclas por su cuenta.
 - **Lo que aparece al pasar el mouse lleva `al-pasar`:** en un teléfono no hay hover.
 - **Las primitivas no se editan para una pantalla.** Si una pantalla necesita otra variante, la variante entra al sistema con su porqué, y la prueba píxel del generador decide si rompe algo.
 

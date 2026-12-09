@@ -16,6 +16,8 @@ import { Select } from "@/components/ui/Select";
 import { Sheet } from "@/components/ui/Sheet";
 import { Switch } from "@/components/ui/Switch";
 import { Tabla, type Columna } from "@/components/ui/Tabla";
+import { Tooltip } from "@/components/ui/Tooltip";
+import { useAcciones } from "@/hooks/useAcciones";
 import { useParametros } from "@/hooks/useParametros";
 import { aviso } from "@/lib/avisos";
 import { errorMessage } from "@/lib/errors";
@@ -68,6 +70,18 @@ export default function UsuariosPage() {
   const [confirmar, setConfirmar] = useState<Confirmar>(null);
   // La clave de un uso recién generada: se muestra una vez y no se guarda.
   const [claveNueva, setClaveNueva] = useState<{ email: string; clave: string } | null>(null);
+
+  // Sin preguntar por el rol: a esta pantalla solo llega un admin (SoloAdmin
+  // en App.tsx), y un admin puede dar de alta.
+  useAcciones([
+    {
+      id: "nueva-cuenta",
+      etiqueta: "Nueva cuenta",
+      palabras: "crear alta usuario invitar",
+      tecla: "n",
+      hacer: () => setHoja({ modo: "alta" }),
+    },
+  ]);
 
   const todas = usuarios.data ?? [];
   const aguja = plegar(q.trim());
@@ -184,10 +198,16 @@ export default function UsuariosPage() {
         title="Usuarios"
         lede="Quién entra a la herramienta, con qué rol y a qué marcas."
         actions={
-          <Button variant="primary" onClick={() => setHoja({ modo: "alta" })}>
-            <Plus className="h-4 w-4" strokeWidth={2.2} aria-hidden />
-            Nueva cuenta
-          </Button>
+          <Tooltip label="Dar de alta una cuenta" shortcut="N">
+            <Button
+              variant="primary"
+              onClick={() => setHoja({ modo: "alta" })}
+              aria-keyshortcuts="n"
+            >
+              <Plus className="h-4 w-4" strokeWidth={2.2} aria-hidden />
+              Nueva cuenta
+            </Button>
+          </Tooltip>
         }
         meta={
           <>

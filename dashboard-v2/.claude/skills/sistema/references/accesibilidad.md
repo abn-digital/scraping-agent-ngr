@@ -4,6 +4,7 @@ Antes de dar por terminada una pantalla:
 
 - [ ] **Teclado:** se llega a todo con Tab, en un orden que tiene sentido, y el foco se ve siempre (contorno ember). Un contorno que se oculta (`outline-hidden`) solo vale si otro elemento dibuja el foco, como la fila de una lista.
 - [ ] **Saltar al contenido:** el primer Tab del Shell y del sitio lo ofrece.
+- [ ] **Atajos:** lo que la pantalla deja hacer está en la paleta de ⌘K (`useAcciones`), "/" llega a su búsqueda si tiene una, y "?" lista sus teclas.
 - [ ] **Nombres:** todo botón de solo ícono tiene `aria-label`; todo ícono decorativo tiene `aria-hidden`; todo campo tiene su `label` asociado (`Field` con `htmlFor`).
 - [ ] **Diálogos:** título siempre; descripción vinculada cuando existe (las primitivas lo resuelven: no pases `aria-describedby`). Al cerrar, el foco vuelve a lo que lo tenía (`useFocoDeVuelta`, ya adentro de `Sheet` y `ConfirmDialog`).
 - [ ] **Campos:** la ayuda o el error quedan atados al campo por `Field` (con `htmlFor`): el lector de pantalla los dice al entrar.

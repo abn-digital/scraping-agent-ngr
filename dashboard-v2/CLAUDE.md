@@ -42,6 +42,7 @@ trae todo proyecto generado por product-design-system.
 | `SelectorDeEspacio` | `components/layout/SelectorDeEspacio.tsx` | El cliente, la marca o la empresa: un contexto arriba del riel, no un campo. |
 | `MenuDeCuenta` | `components/layout/MenuDeCuenta.tsx` | La cuenta al pie del riel. |
 | `Shell` con `nav`, `arriba`, `abajo` | `components/layout/Shell.tsx` | Grupos en el riel (`grupo` en cada ítem), selector arriba, cuenta abajo, y "Más" en la barra del celular cuando hay más de cinco secciones. |
+| `Shell` con `destinos` | `components/layout/Shell.tsx`, `App.tsx` | La paleta de ⌘K (`Atajos`, del sistema) ofrece además la comparativa de cada marca de la cuenta: "Comparativa" en el riel abre solo la última que se miró. |
 | `BarrasDivergentes` | `components/datos/BarrasDivergentes.tsx` | Una diferencia con signo entre cosas con nombre (más caro o más barato que otro), desde un cero central. `tono` pass/fail cuando el signo es un estado. |
 | `Delta` | `components/datos/Delta.tsx` | La variación de `Cifra` del tamaño de una celda: flecha, porcentaje y tono de estado. |
 | `Tabla` con `grupo` | `components/ui/Tabla.tsx` | Filas partidas bajo un título (la categoría) sin repetir el encabezado. |

@@ -18,6 +18,7 @@ import { Pulso } from "@/components/ui/Pulso";
 import { Select } from "@/components/ui/Select";
 import { Tabla, ordenar, type Columna } from "@/components/ui/Tabla";
 import { Tooltip } from "@/components/ui/Tooltip";
+import { useAcciones } from "@/hooks/useAcciones";
 import { useParametros } from "@/hooks/useParametros";
 import {
   useActualizando,
@@ -162,6 +163,24 @@ export default function TiendaPage() {
   const canal = CANAL_DE_PLATAFORMA[plataforma];
   const puedeActualizar = sePuedeActualizar(id, plataforma);
   const volver = `/tiendas${canal && canal !== "rappi" ? `?canal=${canal}` : ""}`;
+  const inexistente = !!resultados.data && !tienda && !conocida;
+
+  // Lo mismo que el botón: solo quien revisa, solo donde se puede leer a mano
+  // y no mientras ya se está leyendo. Sin tecla: dispara el scraper, que tarda
+  // minutos, y eso no tiene que pasar por una letra apretada sin querer.
+  useAcciones(
+    !ajena && !inexistente && puedeRevisar(usuario) && puedeActualizar && !actualizando
+      ? [
+          {
+            id: "actualizar-catalogo",
+            etiqueta: "Actualizar el catálogo",
+            detalle: nombre,
+            palabras: "leer scraper precios de nuevo",
+            hacer: () => actualizar.mutate(),
+          },
+        ]
+      : [],
+  );
 
   if (ajena)
     return (
@@ -179,7 +198,7 @@ export default function TiendaPage() {
       </MensajeCentral>
     );
 
-  if (resultados.data && !tienda && !conocida)
+  if (inexistente)
     return (
       <MensajeCentral
         eyebrow="404"

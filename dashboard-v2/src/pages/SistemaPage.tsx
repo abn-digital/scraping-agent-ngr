@@ -17,11 +17,13 @@ import { Measure } from "@/components/ui/Measure";
 import { MenuBoton } from "@/components/ui/MenuBoton";
 import { NombreEditable } from "@/components/ui/NombreEditable";
 import { Paginador } from "@/components/ui/Paginador";
+import { Paleta } from "@/components/ui/Paleta";
 import { Pulso } from "@/components/ui/Pulso";
 import { RowMenu, RowMenuItem, RowMenuSeparator } from "@/components/ui/RowMenu";
 import { Segmented } from "@/components/ui/Segmented";
 import { Sheet } from "@/components/ui/Sheet";
 import { Stepper } from "@/components/ui/Stepper";
+import { Tecla } from "@/components/ui/Tecla";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { ZonaDeArchivo } from "@/components/ui/ZonaDeArchivo";
 import { aviso } from "@/lib/avisos";
@@ -103,6 +105,7 @@ export default function SistemaPage() {
   const [pagina, setPagina] = useState(3);
   const [hoja, setHoja] = useState(false);
   const [confirmar, setConfirmar] = useState(false);
+  const [paleta, setPaleta] = useState(false);
   const [q, setQ] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [nombre, setNombre] = useState("Campaña de verano");
@@ -131,7 +134,7 @@ export default function SistemaPage() {
         lede="Cada pieza con la regla que la gobierna: lo que la v2 hereda de creativos, más los datos y los controles que suma."
         meta={
           <>
-            <Metric label="Primitivas" value="28" />
+            <Metric label="Primitivas" value="30" />
             <Metric label="Registros" value="2" />
             <Metric label="Colores de marca" value="1" />
           </>
@@ -440,6 +443,50 @@ export default function SistemaPage() {
             onElegir={(v) => aviso.info(`Era una muestra: bajaría la ${v}.`)}
           />
         </div>
+      </Seccion>
+
+      <Seccion
+        id="teclado"
+        titulo="Teclado"
+        regla="⌘K busca una sección o una acción e ir, desde cualquier pantalla y aunque el foco esté en un campo. ? lista los atajos y / va a la búsqueda de la pantalla. Lo que una pantalla deja hacer se declara con useAcciones: aparece en la paleta y, si tiene tecla, en la lista. Ningún atajo borra."
+      >
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Button variant="quiet" onClick={() => setPaleta(true)}>
+            Abrir la paleta
+          </Button>
+          <span className="flex items-center gap-2 text-meta text-ink-3">
+            <Tecla combinacion="mod+k" /> buscar e ir
+          </span>
+          <span className="flex items-center gap-2 text-meta text-ink-3">
+            <Tecla combinacion="?" /> los atajos
+          </span>
+          <span className="flex items-center gap-2 text-meta text-ink-3">
+            <Tecla combinacion="/" /> la búsqueda
+          </span>
+          <span className="flex items-center gap-2 text-meta text-ink-3">
+            <Tecla combinacion="n" /> crear algo nuevo
+          </span>
+        </div>
+        <Paleta
+          open={paleta}
+          onOpenChange={setPaleta}
+          titulo="Buscar e ir"
+          placeholder="Buscar una sección o una acción"
+          opciones={[
+            { id: "nueva", grupo: "Acciones", etiqueta: "Nueva cuenta", tecla: "n" },
+            {
+              id: "actualizar",
+              grupo: "Acciones",
+              etiqueta: "Actualizar el catálogo",
+              detalle: "KFC",
+            },
+            { id: "resumen", grupo: "Ir a", etiqueta: "Resumen" },
+            { id: "tiendas", grupo: "Ir a", etiqueta: "Tiendas" },
+            { id: "bembos", grupo: "Comparativa", etiqueta: "Bembos" },
+            { id: "popeyes", grupo: "Comparativa", etiqueta: "Popeyes" },
+          ]}
+          onElegir={(o) => aviso.info(`Era una muestra: “${o.etiqueta}”.`)}
+        />
       </Seccion>
 
       <Seccion

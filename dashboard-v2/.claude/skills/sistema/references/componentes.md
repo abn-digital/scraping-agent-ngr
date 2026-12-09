@@ -30,6 +30,9 @@ Todo vive en `apps/web/src/components/ui` y `components/layout`. Radix y sonner 
 | `Paginador` | `pagina`, `total`, `porPagina`, `onPagina`, `etiqueta` | Listas paginadas por el back. Va arriba y abajo de la lista. Muestra el rango ("21–40 de 312"). |
 | `Stepper` | `steps` (n, title, hint, blockedBy), `current`, `onGo` | Un armado en pasos. Un paso bloqueado dice qué le falta. |
 | `Shell` | — | El riel (216 px abierto, 60 cerrado, atajo `[`), la barra inferior en celular y la entrada de cada pantalla. Las secciones salen de `src/navegacion.tsx`. |
+| `Atajos` | `onRiel`, `nav`, `destinos` | Las teclas de toda la app (⌘K, `?`, `/`, `[`), la paleta y "Atajos de teclado". La monta el Shell con el `nav` ya recortado por rol y sus `destinos` (lo que se alcanza por un contexto, como la comparativa de cada marca), y no se usa en otro lado: una pantalla suma lo suyo con `useAcciones` (ver Teclado en patrones). |
+| `Paleta` | `open`, `onOpenChange`, `titulo`, `placeholder`, `opciones` (id, grupo, etiqueta, detalle, palabras, tecla), `onElegir` | La paleta de ⌘K: un combobox colgado de arriba que filtra sin tildes ni mayúsculas, con las palabras en cualquier orden y hasta 8 por grupo. `onElegir` corre cuando ya cerró y el foco volvió, así una acción que abre una hoja no pelea por el foco. La de la app la monta `Atajos`. |
+| `Tecla` | `combinacion` (`"mod+k"`, `"?"`, `"shift+n"`), `hundida` | Un atajo escrito en pantalla: ⌘ en Mac y Ctrl en el resto. `hundida` sobre papel hundido. En un tooltip no va: el `Tooltip` ya tiene `shortcut`. |
 
 ## Estado
 
