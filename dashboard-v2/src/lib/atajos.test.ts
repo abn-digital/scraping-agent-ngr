@@ -58,6 +58,12 @@ describe("esCampo", () => {
     expect(esCampo(null)).toBe(false);
   });
 
+  it("un combobox elige por letra: es un campo", () => {
+    const select = document.createElement("button");
+    select.setAttribute("role", "combobox");
+    expect(esCampo(select)).toBe(true);
+  });
+
   it("un texto editable es un campo", () => {
     const div = document.createElement("div");
     div.contentEditable = "true";

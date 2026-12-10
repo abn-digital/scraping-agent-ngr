@@ -35,10 +35,14 @@ export function combinacionDe(e: Tecla): string | null {
   return partes.filter(Boolean).join("+");
 }
 
-/** Un lugar donde se escribe: ahí las teclas sueltas son del campo, no de la app. */
+/**
+ * Un lugar donde se escribe o se elige tecleando: ahí las teclas sueltas son
+ * de él, no de la app. Un combobox (un Select, la paleta) elige su opción por
+ * letra: una "n" ahí no puede crear nada.
+ */
 export function esCampo(el: Element | null): boolean {
   if (!(el instanceof HTMLElement)) return false;
-  if (el.isContentEditable) return true;
+  if (el.isContentEditable || el.getAttribute("role") === "combobox") return true;
   if (el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) return true;
   if (!(el instanceof HTMLInputElement)) return false;
   return ![

@@ -3,7 +3,7 @@ import { Dialog as D } from "radix-ui";
 import { Search } from "lucide-react";
 import { useFocoDeVuelta } from "@/hooks/useFocoDeVuelta";
 import { cn } from "@/lib/cn";
-import { filtrar, type OpcionDePaleta } from "@/lib/paleta";
+import { filtrar, POR_GRUPO, type OpcionDePaleta } from "@/lib/paleta";
 import { plural } from "@/lib/plural";
 import { Tecla } from "./Tecla";
 
@@ -23,6 +23,7 @@ export function Paleta<T extends OpcionDePaleta>({
   placeholder,
   opciones,
   onElegir,
+  porGrupo = POR_GRUPO,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
@@ -31,6 +32,8 @@ export function Paleta<T extends OpcionDePaleta>({
   placeholder: string;
   opciones: readonly T[];
   onElegir: (opcion: T) => void;
+  /** Cuántas opciones de cada grupo, como mucho. */
+  porGrupo?: number;
 }) {
   const foco = useFocoDeVuelta();
   const elegida = useRef<T | null>(null);
@@ -56,6 +59,7 @@ export function Paleta<T extends OpcionDePaleta>({
           <Contenido
             placeholder={placeholder}
             opciones={opciones}
+            porGrupo={porGrupo}
             onElegir={(o) => {
               elegida.current = o;
               onOpenChange(false);
@@ -70,16 +74,21 @@ export function Paleta<T extends OpcionDePaleta>({
 function Contenido<T extends OpcionDePaleta>({
   placeholder,
   opciones,
+  porGrupo,
   onElegir,
 }: {
   placeholder: string;
   opciones: readonly T[];
+  porGrupo: number;
   onElegir: (opcion: T) => void;
 }) {
   const [consulta, setConsulta] = useState("");
   const [activa, setActiva] = useState(0);
   const id = useId();
-  const visibles = useMemo(() => filtrar(opciones, consulta), [opciones, consulta]);
+  const visibles = useMemo(
+    () => filtrar(opciones, consulta, porGrupo),
+    [opciones, consulta, porGrupo],
+  );
   const indice = Math.min(activa, Math.max(0, visibles.length - 1));
   const actual = visibles[indice];
   const grupos = [...new Set(visibles.map((o) => o.grupo))];

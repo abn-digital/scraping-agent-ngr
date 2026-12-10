@@ -5,7 +5,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { Tecla } from "@/components/ui/Tecla";
 import { useAccionesActuales } from "@/hooks/useAcciones";
 import { combinacionDe, esCampo } from "@/lib/atajos";
-import type { OpcionDePaleta } from "@/lib/paleta";
+import { POR_GRUPO, type OpcionDePaleta } from "@/lib/paleta";
 import type { ItemDeNavegacion } from "@/navegacion";
 
 // Todas las teclas que valen en cualquier pantalla viven acá, en un solo
@@ -97,16 +97,36 @@ export function Atajos({
     return () => window.removeEventListener("keydown", onKey);
   }, [acciones, onRiel, paleta, ayuda]);
 
+  const deLaPantalla: Opcion[] = acciones.map((a) => ({
+    id: `accion:${a.id}`,
+    grupo: a.grupo ?? "Acciones",
+    etiqueta: a.etiqueta,
+    detalle: a.detalle,
+    palabras: a.palabras,
+    tecla: a.tecla,
+    hacer: a.hacer,
+  }));
+  // Primero las acciones, después las secciones y al final los grupos propios
+  // (las marcas, los registros de una lista): si no, una pantalla con muchos
+  // dejaba las secciones fuera de la vista al abrir.
   const opciones: Opcion[] = [
-    ...acciones.map((a) => ({
-      id: `accion:${a.id}`,
-      grupo: a.grupo ?? "Acciones",
-      etiqueta: a.etiqueta,
-      detalle: a.detalle,
-      palabras: a.palabras,
-      tecla: a.tecla,
-      hacer: a.hacer,
-    })),
+    ...deLaPantalla.filter((o) => o.grupo === "Acciones"),
+    {
+      id: "riel",
+      grupo: "Acciones",
+      etiqueta: "Achicar o expandir el riel",
+      palabras: "navegacion menu lateral",
+      tecla: "[",
+      hacer: onRiel,
+    },
+    {
+      id: "atajos",
+      grupo: "Acciones",
+      etiqueta: "Atajos de teclado",
+      palabras: "ayuda teclas",
+      tecla: "?",
+      hacer: () => setAyuda(true),
+    },
     // El grupo del riel va como detalle: en la paleta las secciones son una
     // sola lista, pero "Datos" o "Administración" siguen sirviendo para buscar.
     ...nav.map((n) => ({
@@ -125,25 +145,12 @@ export function Atajos({
       palabras: d.palabras,
       ir: d.to,
     })),
-    {
-      id: "riel",
-      grupo: "Acciones",
-      etiqueta: "Achicar o expandir el riel",
-      palabras: "navegacion menu lateral",
-      tecla: "[",
-      hacer: onRiel,
-    },
-    {
-      id: "atajos",
-      grupo: "Acciones",
-      etiqueta: "Atajos de teclado",
-      palabras: "ayuda teclas",
-      tecla: "?",
-      hacer: () => setAyuda(true),
-    },
+    ...deLaPantalla.filter((o) => o.grupo !== "Acciones"),
   ];
 
   const conTecla = acciones.flatMap((a) => (a.tecla ? [{ ...a, tecla: a.tecla }] : []));
+  // La lista se arma al abrirla: "/" aparece solo si esta pantalla tiene una búsqueda.
+  const conBusqueda = ayuda && document.querySelector("#contenido [data-busqueda]") !== null;
 
   return (
     <>
@@ -153,6 +160,8 @@ export function Atajos({
         titulo="Buscar e ir"
         placeholder="Buscar una sección o una acción"
         opciones={opciones}
+        // Ninguna sección puede quedar afuera de "Ir a", aunque sean más de 8.
+        porGrupo={Math.max(POR_GRUPO, nav.length)}
         onElegir={(o) => {
           if (o.ir) void navigate(o.ir);
           else o.hacer?.();
@@ -163,7 +172,7 @@ export function Atajos({
         <div className="space-y-6">
           <Grupo titulo="En cualquier pantalla">
             <Fila tecla="mod+k">Buscar una sección o una acción e ir</Fila>
-            <Fila tecla="/">Ir a la búsqueda de la pantalla</Fila>
+            {conBusqueda && <Fila tecla="/">Ir a la búsqueda de la pantalla</Fila>}
             <Fila tecla="[">Achicar o expandir el riel</Fila>
             <Fila tecla="?">Ver estos atajos</Fila>
           </Grupo>

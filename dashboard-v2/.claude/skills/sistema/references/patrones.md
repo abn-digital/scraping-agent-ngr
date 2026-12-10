@@ -81,7 +81,7 @@ Un archivo se baja con `MenuBoton` si hay variantes (formato, tamaño) y con un 
 
 Las teclas que valen en cualquier pantalla viven en un solo lugar, `components/layout/Atajos.tsx`, que monta el Shell. Las de cada pantalla llegan por `useAcciones`.
 
-- **⌘K** (Ctrl+K en Windows y Linux) abre la paleta: las secciones del riel que la cuenta ve, la comparativa de cada una de sus marcas (`destinos` del Shell) y las acciones de la pantalla. Anda también con el foco en un campo, como en cualquier app.
+- **⌘K** (Ctrl+K en Windows y Linux) abre la paleta: las acciones de la pantalla, las secciones del riel que la cuenta ve y la comparativa de cada una de sus marcas (`destinos` del Shell). Anda también con el foco en un campo, como en cualquier app.
 - **`?`** abre "Atajos de teclado": las teclas de siempre y las de la pantalla.
 - **`/`** lleva el foco a la búsqueda de la pantalla, el `CampoBusqueda` que haya. Una búsqueda que no es `CampoBusqueda` lleva `data-busqueda` y `aria-keyshortcuts="/"` en su input.
 - **`[`** abre y cierra el riel.
@@ -91,7 +91,7 @@ Las teclas que valen en cualquier pantalla viven en un solo lugar, `components/l
 - Ningún atajo borra. Lo que no tiene vuelta se hace con el mouse y una confirmación.
 - Un atajo nuevo se enseña en el tooltip del botón que lo hace (`shortcut`) y con `aria-keyshortcuts` en el botón.
 
-**Lo que una pantalla deja hacer desde el teclado se declara con `useAcciones`**, y solo lo que la persona puede hacer ahí (la pantalla ya lo sabe). Aparece en la paleta; si tiene `tecla`, también en "Atajos de teclado" y se hace con esa tecla. Se va al salir de la pantalla. Una pantalla no agrega su propio `addEventListener("keydown")` para un atajo ni arma otra paleta. Ejemplos: `pages/UsuariosPage.tsx` ("Nueva cuenta" con `n`) y `pages/TiendaPage.tsx` ("Actualizar el catálogo", sin tecla y solo para quien revisa).
+**Lo que una pantalla deja hacer desde el teclado se declara con `useAcciones`**, y solo lo que la persona puede hacer ahí (la pantalla ya lo sabe). Aparece en la paleta; si tiene `tecla`, también en "Atajos de teclado" y se hace con esa tecla. Se va al salir de la pantalla. Una pantalla no agrega su propio `addEventListener("keydown")` para un atajo ni arma otra paleta. Ejemplos: `pages/UsuariosPage.tsx` ("Nueva cuenta" con `n`) y `pages/TiendaPage.tsx` ("Actualizar el catálogo" solo para quien revisa y "Descargar CSV" para todos, las dos sin tecla).
 
 ```tsx
 useAcciones([
@@ -102,7 +102,8 @@ useAcciones([
 
 - `tecla` se escribe en minúscula, con `mod` para Ctrl o ⌘ y `shift` si va: `"n"`, `"shift+n"`, `"mod+shift+e"`. Un signo se escribe como es (`"?"`, `"/"`).
 - Una letra sola para lo más usado de la pantalla: `n` crea algo nuevo. Con `mod` solo lo que tiene un equivalente conocido (`mod+s` guarda, `mod+enter` manda). Nunca una que el navegador ya usa (`mod+w`, `mod+t`, `mod+l`, `mod+r`, `mod+n`).
-- `grupo` agrupa en la paleta lo que no es una acción: los registros recientes de la pantalla, por ejemplo, con `hacer: () => navigate(...)`.
+- Una acción entra a `useAcciones` con la misma condición que habilita su botón: si el botón está deshabilitado o no se ve (no hay nada elegido, ya está guardando, la persona no puede), la acción no está en la paleta.
+- `grupo` agrupa en la paleta lo que no es una acción: los registros de la pantalla, por ejemplo, con `hacer: () => navigate(...)`. La paleta muestra primero las acciones, después "Ir a" y al final estos grupos (con los `destinos` del Shell).
 - `hacer` se lee de la última versión al momento de hacerla: no hace falta `useCallback`.
 
 ## Celular y táctil

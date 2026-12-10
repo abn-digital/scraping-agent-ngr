@@ -165,11 +165,13 @@ export default function TiendaPage() {
   const volver = `/tiendas${canal && canal !== "rappi" ? `?canal=${canal}` : ""}`;
   const inexistente = !!resultados.data && !tienda && !conocida;
 
-  // Lo mismo que el botón: solo quien revisa, solo donde se puede leer a mano
-  // y no mientras ya se está leyendo. Sin tecla: dispara el scraper, que tarda
+  // Cada una con la condición de su botón: actualizar, solo quien revisa,
+  // donde se puede leer a mano y no mientras ya se está leyendo; el CSV, en
+  // cuanto la tienda cargó. Sin tecla: actualizar dispara el scraper, que tarda
   // minutos, y eso no tiene que pasar por una letra apretada sin querer.
-  useAcciones(
-    !ajena && !inexistente && puedeRevisar(usuario) && puedeActualizar && !actualizando
+  const visible = !ajena && !inexistente;
+  useAcciones([
+    ...(visible && puedeRevisar(usuario) && puedeActualizar && !actualizando
       ? [
           {
             id: "actualizar-catalogo",
@@ -179,8 +181,19 @@ export default function TiendaPage() {
             hacer: () => actualizar.mutate(),
           },
         ]
-      : [],
-  );
+      : []),
+    ...(visible && tienda
+      ? [
+          {
+            id: "descargar-csv",
+            etiqueta: "Descargar CSV",
+            detalle: nombre,
+            palabras: "bajar exportar planilla catalogo vigente",
+            hacer: () => descargar(`/api/download/${encodeURIComponent(tienda.csvFile)}`),
+          },
+        ]
+      : []),
+  ]);
 
   if (ajena)
     return (
