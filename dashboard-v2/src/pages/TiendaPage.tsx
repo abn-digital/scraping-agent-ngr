@@ -18,6 +18,7 @@ import { Pulso } from "@/components/ui/Pulso";
 import { Select } from "@/components/ui/Select";
 import { Tabla, ordenar, type Columna } from "@/components/ui/Tabla";
 import { Tooltip } from "@/components/ui/Tooltip";
+import { useAcciones } from "@/hooks/useAcciones";
 import { useParametros } from "@/hooks/useParametros";
 import {
   useActualizando,
@@ -162,6 +163,37 @@ export default function TiendaPage() {
   const canal = CANAL_DE_PLATAFORMA[plataforma];
   const puedeActualizar = sePuedeActualizar(id, plataforma);
   const volver = `/tiendas${canal && canal !== "rappi" ? `?canal=${canal}` : ""}`;
+  const inexistente = !!resultados.data && !tienda && !conocida;
+
+  // Cada una con la condición de su botón: actualizar, solo quien revisa,
+  // donde se puede leer a mano y no mientras ya se está leyendo; el CSV, en
+  // cuanto la tienda cargó. Sin tecla: actualizar dispara el scraper, que tarda
+  // minutos, y eso no tiene que pasar por una letra apretada sin querer.
+  const visible = !ajena && !inexistente;
+  useAcciones([
+    ...(visible && puedeRevisar(usuario) && puedeActualizar && !actualizando
+      ? [
+          {
+            id: "actualizar-catalogo",
+            etiqueta: "Actualizar el catálogo",
+            detalle: nombre,
+            palabras: "leer scraper precios de nuevo",
+            hacer: () => actualizar.mutate(),
+          },
+        ]
+      : []),
+    ...(visible && tienda
+      ? [
+          {
+            id: "descargar-csv",
+            etiqueta: "Descargar CSV",
+            detalle: nombre,
+            palabras: "bajar exportar planilla catalogo vigente",
+            hacer: () => descargar(`/api/download/${encodeURIComponent(tienda.csvFile)}`),
+          },
+        ]
+      : []),
+  ]);
 
   if (ajena)
     return (
@@ -179,7 +211,7 @@ export default function TiendaPage() {
       </MensajeCentral>
     );
 
-  if (resultados.data && !tienda && !conocida)
+  if (inexistente)
     return (
       <MensajeCentral
         eyebrow="404"

@@ -5,6 +5,9 @@ import { cn } from "@/lib/cn";
 // La búsqueda de una lista. El filtro lo hace el back sobre el total, no el
 // front sobre la página ya recortada: quien usa esto le pasa el valor
 // diferido (useDiferido) a la consulta y el valor crudo acá.
+//
+// "/" trae el foco acá desde cualquier lugar de la pantalla (Atajos lo busca
+// por `data-busqueda`).
 export function CampoBusqueda({
   value,
   onChange,
@@ -43,6 +46,8 @@ export function CampoBusqueda({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label={ariaLabel}
+        aria-keyshortcuts="/"
+        data-busqueda
         className={cn("w-full pl-10 pr-10", size === "lg" ? "h-11 text-lede" : "h-9")}
       />
       {buscando ? (

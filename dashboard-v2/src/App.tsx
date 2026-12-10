@@ -93,7 +93,8 @@ function ConShell() {
   const usuario = useUsuario();
   const salir = useSalir();
   const navigate = useNavigate();
-  const cuantas = marcasDe(usuario).length;
+  const mias = marcasDe(usuario);
+  const cuantas = mias.length;
   // NGR es el cliente de toda la app: un contexto arriba del riel, con su logo.
   // Hay uno solo, así que se muestra y no se abre.
   const ngr = {
@@ -103,9 +104,19 @@ function ConShell() {
     logo: logoNgr,
   };
   const nav = NAV.filter((n) => !n.soloAdmin || esAdmin(usuario));
+  // "Comparativa" en el riel abre la última marca que se miró: en la paleta,
+  // cada marca de la cuenta va aparte, para llegar a cualquiera sin pasar por
+  // el selector.
+  const destinos = mias.map((m) => ({
+    to: `/marcas/${m.key}`,
+    etiqueta: m.label,
+    grupo: "Comparativa",
+    palabras: "marca precios",
+  }));
   return (
     <Shell
       nav={nav}
+      destinos={destinos}
       arriba={(variante, riel) => (
         <SelectorDeEspacio
           actual={ngr}
