@@ -1,0 +1,68 @@
+name: Deploy
+
+# scraping-agent-ngr → Cloud Run (hike-agentic-playground), como gha-deployer por WIF.
+# Los permisos están en abn-cloud: hike-agentic-playground/management/github_actions.tf
+# Cambia solo la imagen: variables, secretos y límites del servicio quedan como están.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: cloud-run-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  PROJECT: hike-agentic-playground
+  REGION: us-central1
+  SERVICE: scraping-agent-ngr
+  IMAGE: us-central1-docker.pkg.dev/hike-agentic-playground/mcp-cloud-run-deployments/scraping-agent-ngr
+
+jobs:
+  deploy:
+    name: Test, build and deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Server tests
+        working-directory: dashboard
+        run: |
+          npm ci --omit=dev
+          node --test ./*.test.cjs
+
+      - name: v2 checks
+        working-directory: dashboard-v2
+        run: |
+          npm ci
+          npm run verificar
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/966549276703/locations/global/workloadIdentityPools/github-actions/providers/github-oidc-abn
+          service_account: gha-deployer@hike-agentic-playground.iam.gserviceaccount.com
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Build and push image
+        run: |
+          gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
+          docker build -t "${IMAGE}:${GITHUB_SHA}" .
+          docker push "${IMAGE}:${GITHUB_SHA}"
+
+      - name: Deploy
+        run: |
+          gcloud run services update "${SERVICE}" \
+            --image="${IMAGE}:${GITHUB_SHA}" \
+            --region="${REGION}" \
+            --project="${PROJECT}"
