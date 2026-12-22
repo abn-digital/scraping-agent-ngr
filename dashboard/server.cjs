@@ -13,6 +13,7 @@ const historyStore = require('../history_store');
 const matchSnapshots = require('../match_snapshots');
 const { STORES: PEYA_STORES } = require('../pedidosya_stores');
 const { crearAuth, secretoDelEntorno } = require('./auth.cjs');
+const { requiereScheduler } = require('./scheduler.cjs');
 
 const app = express();
 const port = process.env.PORT || 3001;
@@ -837,13 +838,8 @@ app.post('/api/internal/resync', async (req, res) => {
 });
 
 // Internal: freshness sentinel → #alarmas-ngr (Cloud Scheduler hourly)
-// Lo llama el job scrape-ngr-sentinel con X-Cron-Secret (no es un usuario).
-app.post('/api/internal/scrape-sentinel', async (req, res) => {
-    const secret = String(process.env.CRON_SECRET || '').trim();
-    const header = String(req.get('X-Cron-Secret') || '').trim();
-    if (!secret || header !== secret) {
-        return res.status(401).json({ error: 'unauthorized' });
-    }
+// Lo llama el job scrape-ngr-sentinel con su token OIDC (no es un usuario).
+app.post('/api/internal/scrape-sentinel', requiereScheduler, async (req, res) => {
     try {
         const scrapeSentinel = require(path.join(SCRAPERS_DIR, 'scrape_sentinel.js'));
         const forceNotify = Boolean(req.body?.force || req.query?.force);
