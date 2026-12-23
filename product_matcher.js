@@ -24,10 +24,10 @@ const { GoogleGenAI, Type } = require('@google/genai');
 const { getChannelConfig, getCrossChannelConfig, CROSS_CHANNEL } = require('./brand_config');
 
 const PROJECT = process.env.VERTEX_PROJECT || process.env.GOOGLE_CLOUD_PROJECT || process.env.GCLOUD_PROJECT || 'hike-fafo';
-// Regional endpoint (own quota pool) is more stable than 'global' (dynamic shared
-// quota), which was returning persistent 429 RESOURCE_EXHAUSTED.
-const LOCATION = process.env.VERTEX_LOCATION || 'us-central1';
-const MODEL = process.env.VERTEX_MODEL || 'gemini-2.5-flash';
+// Gemini 3 is not served from us-central1: only 'global', 'us' and 'eu'.
+const LOCATION = process.env.VERTEX_LOCATION || 'global';
+const MODEL = process.env.VERTEX_MODEL || 'gemini-3.5-flash-lite';
+const SEED = 7;
 
 const ROOT_DIR = __dirname;
 const DATA_DIR = path.join(ROOT_DIR, 'data');
@@ -453,11 +453,13 @@ function gcloudAccessToken() {
 /** Vertex generateContent via REST — works with a user access token. */
 async function callGeminiRest(prompt) {
   const token = gcloudAccessToken();
-  const url = `https://${LOCATION}-aiplatform.googleapis.com/v1/projects/${PROJECT}/locations/${LOCATION}/publishers/google/models/${MODEL}:generateContent`;
+  const host = LOCATION === 'global' ? 'aiplatform.googleapis.com' : `aiplatform.${LOCATION}.rep.googleapis.com`;
+  const url = `https://${host}/v1/projects/${PROJECT}/locations/${LOCATION}/publishers/google/models/${MODEL}:generateContent`;
   const body = {
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
     generationConfig: {
       temperature: 0,
+      seed: SEED,
       responseMimeType: 'application/json',
       responseSchema: {
         type: 'OBJECT',
@@ -541,10 +543,11 @@ async function callGemini(prompt, attempt = 0) {
       contents: prompt,
       config: {
         temperature: 0,
+        // Without a seed, Gemini 3 changes about 1 match in 7 between identical runs.
+        seed: SEED,
         responseMimeType: 'application/json',
         responseSchema: RESPONSE_SCHEMA,
-        // gemini-2.5-* enables "thinking" by default, which adds large latency.
-        // This is a shallow extraction task — disable it for speed.
+        // This is a shallow extraction task: no thinking, for speed.
         thinkingConfig: { thinkingBudget: 0 },
       },
     });
