@@ -7,7 +7,7 @@ const { BRANDS, CROSS_CHANNEL, getChannelConfig, getCrossChannelConfig } = requi
 const { matchBrand, outputPath } = require('./product_matcher');
 const matchSnapshots = require('./match_snapshots');
 
-// gemini-2.5-flash standard (Vertex / Google AI) — Aug 2026
+// gemini-3.5-flash-lite standard (Vertex / Google AI), Dec 2026
 const PRICE_IN_PER_M = 0.30;
 const PRICE_OUT_PER_M = 2.50;
 const GCS_BUCKET = process.env.GCS_BUCKET || 'ngr-scraping-data';
@@ -59,7 +59,7 @@ async function main() {
   }
 
   console.log(`[batch] ${jobs.length} jobs · skip: ${skipped.join(', ') || '—'}`);
-  console.log(`[batch] pricing assumption: $${PRICE_IN_PER_M}/M in · $${PRICE_OUT_PER_M}/M out (${process.env.VERTEX_MODEL || 'gemini-2.5-flash'})`);
+  console.log(`[batch] pricing assumption: $${PRICE_IN_PER_M}/M in · $${PRICE_OUT_PER_M}/M out (${process.env.VERTEX_MODEL || 'gemini-3.5-flash-lite'})`);
   console.log(`[batch] GCS upload: ${UPLOAD_GCS ? GCS_BUCKET : 'skipped (SKIP_GCS_UPLOAD=1)'}`);
 
   const totals = { prompt: 0, candidates: 0, total: 0, calls: 0, promptChars: 0, usd: 0 };
@@ -115,7 +115,7 @@ async function main() {
 
   const summary = {
     generatedAt: new Date().toISOString(),
-    model: process.env.VERTEX_MODEL || 'gemini-2.5-flash',
+    model: process.env.VERTEX_MODEL || 'gemini-3.5-flash-lite',
     priceInPerM: PRICE_IN_PER_M,
     priceOutPerM: PRICE_OUT_PER_M,
     skipped,
