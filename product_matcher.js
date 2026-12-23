@@ -490,7 +490,7 @@ async function callGeminiRest(prompt) {
         },
         required: ['results'],
       },
-      thinkingConfig: { thinkingBudget: 0 },
+      thinkingConfig: { thinkingLevel: 'MINIMAL' },
     },
   };
   const resp = await fetch(url, {
@@ -548,7 +548,7 @@ async function callGemini(prompt, attempt = 0) {
         responseMimeType: 'application/json',
         responseSchema: RESPONSE_SCHEMA,
         // This is a shallow extraction task: no thinking, for speed.
-        thinkingConfig: { thinkingBudget: 0 },
+        thinkingConfig: { thinkingLevel: 'MINIMAL' },
       },
     });
     const text = resp.text;
