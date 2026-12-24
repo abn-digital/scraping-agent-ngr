@@ -23,11 +23,17 @@ const path = require('path');
 const { GoogleGenAI, Type } = require('@google/genai');
 const { getChannelConfig, getCrossChannelConfig, CROSS_CHANNEL } = require('./brand_config');
 
-const PROJECT = process.env.VERTEX_PROJECT || process.env.GOOGLE_CLOUD_PROJECT || process.env.GCLOUD_PROJECT || 'hike-fafo';
+const PROJECT = process.env.VERTEX_PROJECT || process.env.GOOGLE_CLOUD_PROJECT || process.env.GCLOUD_PROJECT || 'hike-agentic-playground';
 // Gemini 3 is not served from us-central1: only 'global', 'us' and 'eu'.
 const LOCATION = process.env.VERTEX_LOCATION || 'global';
 const MODEL = process.env.VERTEX_MODEL || 'gemini-3.5-flash-lite';
 const SEED = 7;
+/** Google Cloud billing labels: Cloud Billing splits the Vertex cost by them. */
+const BILLING_LABELS = {
+  app: 'scraping-agent-ngr',
+  service: process.env.CLOUD_RUN_JOB || 'api',
+  client: 'ngr',
+};
 
 const ROOT_DIR = __dirname;
 const DATA_DIR = path.join(ROOT_DIR, 'data');
@@ -411,16 +417,8 @@ JSON: { "results": [ {ngrRef, bestRef, bestScore, alternatives:[{ref,score}]} ] 
 let _ai = null;
 function getAI() {
   if (!_ai) {
-    // Prefer API key (AI Studio) when set — works on Cloud Run without
-    // cross-project Vertex IAM on hike-fafo.
-    const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '';
-    if (apiKey) {
-      console.log(`[match] Gemini via API key · model=${MODEL}`);
-      _ai = new GoogleGenAI({ apiKey });
-    } else {
-      console.log(`[match] Gemini via Vertex · project=${PROJECT} location=${LOCATION} model=${MODEL}`);
-      _ai = new GoogleGenAI({ vertexai: true, project: PROJECT, location: LOCATION });
-    }
+    console.log(`[match] Gemini via Vertex · project=${PROJECT} location=${LOCATION} model=${MODEL}`);
+    _ai = new GoogleGenAI({ vertexai: true, project: PROJECT, location: LOCATION });
   }
   return _ai;
 }
@@ -457,6 +455,7 @@ async function callGeminiRest(prompt) {
   const url = `https://${host}/v1/projects/${PROJECT}/locations/${LOCATION}/publishers/google/models/${MODEL}:generateContent`;
   const body = {
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
+    labels: BILLING_LABELS,
     generationConfig: {
       temperature: 0,
       seed: SEED,
@@ -521,7 +520,7 @@ async function callGeminiRest(prompt) {
   };
 }
 
-/** Accumulate token usage from a generateContent response (Vertex / AI Studio). */
+/** Accumulate token usage from a generateContent response (Vertex). */
 function readUsage(resp) {
   const u = resp?.usageMetadata || resp?.usage_metadata || {};
   return {
@@ -542,6 +541,7 @@ async function callGemini(prompt, attempt = 0) {
       model: MODEL,
       contents: prompt,
       config: {
+        labels: BILLING_LABELS,
         temperature: 0,
         // Without a seed, Gemini 3 changes about 1 match in 7 between identical runs.
         seed: SEED,
