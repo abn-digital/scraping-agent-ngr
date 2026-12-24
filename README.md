@@ -88,6 +88,7 @@ La pestaña **Comparativa** cruza cada producto de una marca NGR con su equivale
 
 > [!NOTE]
 > El matching corre desde Cloud Run con el service account del contenedor (rol `aiplatform.user`). En local requiere `gcloud auth application-default login`.
+> Cada llamada lleva las etiquetas de facturación `app=scraping-agent-ngr`, `service` (`matching-daily-refresh` o `api`) y `client=ngr`.
 
 ## 🐳 Deploy con Docker (Cloud Run)
 
