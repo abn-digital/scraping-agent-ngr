@@ -1,7 +1,7 @@
 name: Deploy
 
 # scraping-agent-ngr → Cloud Run (hike-agentic-playground), como gha-deployer por WIF.
-# Los permisos están en abn-cloud: hike-agentic-playground/management/github_actions.tf
+# Los permisos están en abn-cloud: projects/hike-agentic-playground/management/github_actions.tf
 # Cambia solo la imagen: variables, secretos y límites del servicio quedan como están.
 
 on:
